@@ -75,6 +75,53 @@ A fresh validator or explorer has to be able to catch up, so a candidate without
 3. The rings layer already checks quadratic fields: field certificates, class number one, generators of primes. C3 overlaps with it; any class group work should reuse that checking code rather than add a second one.
 4. Usefulness: C2's output (point counts of random curves) is modest as a public record. A combination may work best: C2 style work as the brake, because it is cheap to check and steady, and C4 style prime certificates where a lasting record is wanted.
 
+## C5: elliptic curves over Q by conductor
+
+The design proposed for the brake: the previous block hash picks a window of conductors above 500,000, where Cremona's complete tables end (2,164,259 isogeny classes below 500,000), and the block carries n new isogeny classes with conductor in that window.
+
+Method (conductor.py):
+
+- Window start W = 500,000 + (seed mod 4,500,000), so windows fall between 0.5 and 5 million. Widths of 1,000 and 10,000 were tested, 12 windows each, with a budget of 60 s per block.
+- Find: Weierstrass models with a1, a3 in {0, 1} and a2 in {−1, 0, 1}, in shells of growing |a4|, keeping models whose discriminant is at most 64 times the top of the window; conductor by Tate's algorithm (PARI ellglobalred); the isogeny class (ellisomat) is named by its smallest minimal model; repeat until n distinct classes are found.
+- Check, per class: the carried model is minimal, its conductor is in the window, and the full isogeny class has the carried size with every member of that conductor.
+- Each block runs in a fresh process.
+
+This search finds classes that have a model with small coefficients first. It is one reasonable method, and a proposer may use any other.
+
+Find time to reach n classes (12 windows per width):
+
+| Width | n = 16 | n = 64 | n = 256 | Classes found in 60 s |
+|---|---|---|---|---|
+| 1,000 | median 3.5 s (1.1 to 6.3) | median 16.9 s (4.4 to 20.9) | none of 12 | 111 to 210 |
+| 10,000 | median 0.38 s (0.10 to 0.71) | median 1.4 s (0.44 to 2.2) | median 6.0 s (1.6 to 9.6) | 256 in all 12 |
+
+Check: median 0.026 ms per class (90th percentile 0.032 ms, slowest 0.3 ms over 4,990 classes). The carried model is about 6 to 7 bytes. 99% of the classes found have a single curve.
+
+Answers to the two questions:
+
+1. Steadiness and window width. No window stalled at width 10,000 for n = 256, but a width of 1,000 cannot supply 256 classes within a minute. From window to window the find time varies about 5 to 7 times, and most of that follows the window's position: the time grows about in proportion to W (log slope 0.9 at width 1,000 and 1.0 at width 10,000). A window near 0.8 million is about five times cheaper than one near 4.5 million.
+2. Checking against C2. Per class, the conductor check (0.026 ms) is cheaper than the C2 check at 128 bits (about 0.9 ms), but one C2 class takes much longer to find, so per block the two are close. A block of about 7 s needs roughly 300 conductor classes (width 10,000); checking them takes about 8 ms, and a year of chain at 7.5 s per block about 9 hours, against about 10 hours for C2.
+
+What the numbers raise:
+
+1. The supply of classes runs out fast. 300 classes per block and 4.2 million blocks a year is about 1.26 billion new classes a year, nearly 600 times the 2,164,259 classes below 500,000. A window range fixed at 0.5 to 5 million would be used up within days, so the range has to climb with height. Since the find time grows about in proportion to W, the brake would then tighten as the chain ages, and n would need regular votes downward.
+2. Newness needs a growing index. To check that a class is new, every validator needs the set of all classes recorded so far: about 1.26 billion entries a year at this rate.
+3. Not everything above 500,000 is new to LMFDB. LMFDB holds all curves of prime conductor up to 300,000,000 and all curves with 7 smooth conductor ([LMFDB completeness](https://www.lmfdb.org/EllipticCurve/Q/Completeness)). In these runs 3 to 5% of the classes found had a prime conductor, so the rule should exclude prime conductors, or define new as new to the chain.
+4. A record of easy classes. The search returns the classes with small models first. These are real new records, but a window is not completely tabulated; a complete list for a conductor needs modular symbols, at much higher cost.
+
+## The class group of Q(√−p) as content
+
+This is a different object from C3: the class group of the field for the block's own closing prime p, checked unconditionally by counting reduced forms. A plain C count (c/forms.c, one core) gives:
+
+| p | Discriminant | h | Count time |
+|---|---|---|---|
+| 3,000,017 | −12,000,068 | 1,292 | 5.3 ms |
+| 70,000,027 | −70,000,027 | 1,187 | 31 ms |
+| 1,000,000,007 | −1,000,000,007 | 26,629 | 439 ms |
+| 1,000,000,009 | −4,000,000,036 | 19,588 | 1,757 ms |
+
+All class numbers match PARI's qfbclassno. Today the check takes milliseconds, as expected. With this simple count, the cost grows in proportion to the discriminant, so it follows the frontier: summed over the first year at 7.5 s per block (frontier from about 3 million to about 75 million) it comes to about 49 hours, with about 83 ms per block by the end of that year. A count that grows more slowly with the discriminant would keep this small for longer.
+
 ## Next steps I can take
 
 1. Move the C2 check into C++ next to the existing certificate code, to get validator grade verification times.
@@ -88,6 +135,9 @@ pip install cypari2
 python3 bench.py --scales 3000000,1000000000,1000000000000 --blocks 30 --K 6 --M2 16 --M3 1 --bits 60
 python3 sweep.py 10
 python3 ecpp.py 8
+python3 conductor.py --windows 12 --widths 1000,10000 --n 256 --budget 60
+python3 analyze_conductor.py
+gcc -O3 -o c/forms c/forms.c -lm && ./c/forms 3000017 3
 ```
 
-Raw numbers: results.json, sweep.json, ecpp.json.
+Raw numbers: results.json, sweep.json, ecpp.json, conductor.jsonl, conductor_summary.json.
