@@ -1,0 +1,172 @@
+{
+ "blocks": 10,
+ "first_prime": 3000029,
+ "C1_K": {
+  "4": {
+   "find": {
+    "median_ms": 0.342,
+    "p10_ms": 0.285,
+    "p90_ms": 5.417,
+    "max_ms": 5.417,
+    "max_over_median": 15.82
+   },
+   "verify": {
+    "median_ms": 0.327,
+    "p10_ms": 0.257,
+    "p90_ms": 0.56,
+    "max_ms": 0.56,
+    "max_over_median": 1.71
+   },
+   "find_over_verify": 1.05,
+   "cert_bytes_median": 99
+  },
+  "8": {
+   "find": {
+    "median_ms": 19.012,
+    "p10_ms": 7.723,
+    "p90_ms": 79.559,
+    "max_ms": 79.559,
+    "max_over_median": 4.18
+   },
+   "verify": {
+    "median_ms": 2.109,
+    "p10_ms": 1.798,
+    "p90_ms": 6.126,
+    "max_ms": 6.126,
+    "max_over_median": 2.9
+   },
+   "find_over_verify": 9.01,
+   "cert_bytes_median": 306
+  },
+  "12": {
+   "find": {
+    "median_ms": 552.538,
+    "p10_ms": 470.897,
+    "p90_ms": 5325.654,
+    "max_ms": 5325.654,
+    "max_over_median": 9.64
+   },
+   "verify": {
+    "median_ms": 7.531,
+    "p10_ms": 6.787,
+    "p90_ms": 8.833,
+    "max_ms": 8.833,
+    "max_over_median": 1.17
+   },
+   "find_over_verify": 73.37,
+   "cert_bytes_median": 622
+  }
+ },
+ "C2_bits": {
+  "64": {
+   "find": {
+    "median_ms": 849.767,
+    "p10_ms": 837.146,
+    "p90_ms": 971.175,
+    "max_ms": 971.175,
+    "max_over_median": 1.14
+   },
+   "verify": {
+    "median_ms": 0.734,
+    "p10_ms": 0.695,
+    "p90_ms": 1.027,
+    "max_ms": 1.027,
+    "max_over_median": 1.4
+   },
+   "find_over_verify": 1157.25,
+   "cert_bytes_median": 157
+  },
+  "128": {
+   "find": {
+    "median_ms": 2813.936,
+    "p10_ms": 2681.286,
+    "p90_ms": 3121.937,
+    "max_ms": 3121.937,
+    "max_over_median": 1.11
+   },
+   "verify": {
+    "median_ms": 3.57,
+    "p10_ms": 3.259,
+    "p90_ms": 3.846,
+    "max_ms": 3.846,
+    "max_over_median": 1.08
+   },
+   "find_over_verify": 788.13,
+   "cert_bytes_median": 272
+  },
+  "192": {
+   "find": {
+    "median_ms": 8360.606,
+    "p10_ms": 7557.701,
+    "p90_ms": 9399.918,
+    "max_ms": 9399.918,
+    "max_over_median": 1.12
+   },
+   "verify": {
+    "median_ms": 6.365,
+    "p10_ms": 6.018,
+    "p90_ms": 9.074,
+    "max_ms": 9.074,
+    "max_over_median": 1.43
+   },
+   "find_over_verify": 1313.47,
+   "cert_bytes_median": 387
+  }
+ },
+ "C3_bits": {
+  "60": {
+   "find": {
+    "median_ms": 14.237,
+    "p10_ms": 9.277,
+    "p90_ms": 20.374,
+    "max_ms": 20.374,
+    "max_over_median": 1.43
+   },
+   "verify": {
+    "median_ms": 14.318,
+    "p10_ms": 8.1,
+    "p90_ms": 17.456,
+    "max_ms": 17.456,
+    "max_over_median": 1.22
+   },
+   "find_over_verify": 0.99,
+   "cert_bytes_median": 17
+  },
+  "80": {
+   "find": {
+    "median_ms": 99.227,
+    "p10_ms": 60.674,
+    "p90_ms": 252.125,
+    "max_ms": 252.125,
+    "max_over_median": 2.54
+   },
+   "verify": {
+    "median_ms": 99.621,
+    "p10_ms": 62.76,
+    "p90_ms": 250.934,
+    "max_ms": 250.934,
+    "max_over_median": 2.52
+   },
+   "find_over_verify": 1.0,
+   "cert_bytes_median": 21
+  },
+  "100": {
+   "find": {
+    "median_ms": 360.731,
+    "p10_ms": 289.872,
+    "p90_ms": 2050.065,
+    "max_ms": 2050.065,
+    "max_over_median": 5.68
+   },
+   "verify": {
+    "median_ms": 364.038,
+    "p10_ms": 286.278,
+    "p90_ms": 2001.032,
+    "max_ms": 2001.032,
+    "max_over_median": 5.5
+   },
+   "find_over_verify": 0.99,
+   "cert_bytes_median": 27
+  }
+ }
+}
