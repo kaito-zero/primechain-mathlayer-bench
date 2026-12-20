@@ -109,6 +109,42 @@ What the numbers raise:
 3. Not everything above 500,000 is new to LMFDB. LMFDB holds all curves of prime conductor up to 300,000,000 and all curves with 7 smooth conductor ([LMFDB completeness](https://www.lmfdb.org/EllipticCurve/Q/Completeness)). In these runs 3 to 5% of the classes found had a prime conductor, so the rule should exclude prime conductors, or define new as new to the chain.
 4. A record of easy classes. The search returns the classes with small models first. These are real new records, but a window is not completely tabulated; a complete list for a conductor needs modular symbols, at much higher cost.
 
+## C6: isogeny classes of prime conductor
+
+The variant: few expensive classes instead of many cheap ones, using windows of prime conductors above 300,000,000, where LMFDB's own tables end.
+
+First, a point on newness. LMFDB also distributes the Stein–Watkins data set, which holds 11,372,286 isogeny classes of prime conductor up to 10¹⁰ ([LMFDB](https://www.lmfdb.org/EllipticCurve/Q/stein-watkins)) and is expected to be nearly exhaustive there, and Bennett and Rechnitzer report 435,893,911 curves of prime conductor up to 10¹², likely complete (cited in [arXiv 1602.01894](https://arxiv.org/abs/1602.01894)). Classes that are new to the world therefore start above 10¹².
+
+Method (prime_conductor.py and c/primegen.c):
+
+- A model whose discriminant is ±p with p prime is minimal and has conductor p. For each head (a1, a2, a3) and each a4 in growing shells, the discriminant is a quadratic in a6, so the search solves for the a6 that put |Δ| in the window instead of scanning. It is written in C; each hit is named by its isogeny class in PARI.
+- Floors 3 × 10⁸, 10¹⁰, 10¹² and 10¹⁴; window start W = floor + (seed mod floor); widths 1,000, 10,000 and 100,000; 8 windows each; a budget of 12 s per window, enough for most windows to run dry.
+- Check as for C5, plus primality of the conductor.
+
+Classes found per window and find times (8 windows each):
+
+| Floor | Width | Classes in window (min, median, max) | Time for n = 8 (median, max) | Time until the window runs dry (median) | Check per class |
+|---|---|---|---|---|---|
+| 3 × 10⁸ | 100,000 | 145, 178, 181 | 2.1 ms, 2.5 ms | 8.5 s | 0.05 ms |
+| 3 × 10⁸ | 10,000 | 12, 17.5, 24 | 5.3 ms, 22 ms | 0.57 s | 0.06 ms |
+| 10¹⁰ | 100,000 | 70, 81.5, 98 | 4.4 ms, 6.7 ms | 5.1 s | 0.05 ms |
+| 10¹⁰ | 10,000 | 5, 10, 13 | 54 ms, 107 ms (6 of 8 windows) | 0.54 s | 0.07 ms |
+| 10¹² | 100,000 | 21, 33, 46 | 35 ms, 59 ms | 4.3 s | 0.07 ms |
+| 10¹² | 10,000 | 1, 4.5, 7 | none reach 8 | 0.43 s | 0.09 ms |
+| 10¹⁴ | 100,000 | 9, 13.5, 14 | 0.46 s, 1.25 s | 4.1 s | 0.13 ms |
+
+At width 1,000 most windows hold zero to three classes at every floor.
+
+The search finds nearly every class in a window. The counts match the density expected from the Stein–Watkins and Bennett–Rechnitzer totals: about 170 per 100,000 near 4.5 × 10⁸, 81 near 1.5 × 10¹⁰ and 32 near 1.5 × 10¹². Small models of prime discriminant are exactly what those surveys enumerated.
+
+Answers to the three questions:
+
+1. Find time per class and steadiness. The first classes in a window cost milliseconds; the cost only rises for the last few classes in the window, and then the window runs dry. Find time is set by how many classes the window holds, not by search effort, and that number varies a lot between windows (1 to 7 at width 10,000 above 10¹²).
+2. Smallest n and width for a 7 s block with no stalls. None found. Whenever n is safely below the window's supply, the block takes milliseconds (at 10¹², width 100,000: n = 16 succeeded in all 8 windows, median 57 ms, slowest 0.46 s). As n approaches the supply, some windows stall: n = 32 failed in three of eight windows there, which held only 21, 22 and 30 classes. No setting gave seconds of steady work.
+3. Growth with the floor. Per class the find time grows (n = 8 at width 100,000: 2.1 ms, 4.4 ms, 35 ms, 0.46 s from 3 × 10⁸ to 10¹⁴) while the supply per window shrinks (178, 82, 33, 14). The check grows little (0.05 ms to 0.13 ms).
+
+What this suggests: prime conductor classes are good content but not a brake. Above 10¹² they are new to the world, a block can carry a few of them for milliseconds of work and about 0.1 ms of checking each, and the newness index stays small: 8 classes per block is about 34 million a year, while the octave from 10¹² to 2 × 10¹² holds roughly 300 million classes. Like the class group of Q(√−p), they can sit next to a brake, and C2 remains the steady, asymmetric candidate for the brake itself.
+
 ## The class group of Q(√−p) as content
 
 This is a different object from C3: the class group of the field for the block's own closing prime p, checked unconditionally by counting reduced forms. A plain C count (c/forms.c, one core) gives:
@@ -137,7 +173,10 @@ python3 sweep.py 10
 python3 ecpp.py 8
 python3 conductor.py --windows 12 --widths 1000,10000 --n 256 --budget 60
 python3 analyze_conductor.py
+gcc -O3 -o c/primegen c/primegen.c -lm
+python3 prime_conductor.py --floors 300000000,10000000000,1000000000000,100000000000000 --widths 100000,10000,1000 --windows 8 --n 100000 --budget 12
+python3 analyze_prime.py
 gcc -O3 -o c/forms c/forms.c -lm && ./c/forms 3000017 3
 ```
 
-Raw numbers: results.json, sweep.json, ecpp.json, conductor.jsonl, conductor_summary.json.
+Raw numbers: results.json, sweep.json, ecpp.json, conductor.jsonl, conductor_summary.json, prime_conductor.jsonl, prime_conductor_summary.json.
