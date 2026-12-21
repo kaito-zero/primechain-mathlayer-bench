@@ -158,6 +158,24 @@ This is a different object from C3: the class group of the field for the block's
 
 All class numbers match PARI's qfbclassno. Today the check takes milliseconds, as expected. With this simple count, the cost grows in proportion to the discriminant, so it follows the frontier: summed over the first year at 7.5 s per block (frontier from about 3 million to about 75 million) it comes to about 49 hours, with about 83 ms per block by the end of that year. A count that grows more slowly with the discriminant would keep this small for longer.
 
+## C2 checker in C++ (cpp/)
+
+A first C++ checker for C2, written to sit next to the certificate code in PrimeChain Next (next/include/primechain_next/curvework.hpp and next/src/curvework.cpp); small stand-ins for numbers.hpp and crypto.hpp let it build here on its own.
+
+A block carries n items. Each names a curve by its index (coefficients from the previous block hash), its trace t, a point P and the factorization of N = q + 1 − t. The check: P is on the curve, the factors are prime (deterministic BPSW) and multiply to N, [N]P = O, and the order of P has exactly one multiple in the Hasse interval. Traces must differ within a block.
+
+Tests: BPSW against base 2 and Lucas pseudoprimes; PARI generated vectors at 32 to 192 bits accepted (gen_vectors.py); ten kinds of tampering refused. Check time per item on one core, first version without low level tuning:
+
+| Field size | Check per item |
+|---|---|
+| 64 bits | 0.33 ms |
+| 128 bits | 0.86 ms |
+| 192 bits | 1.92 ms |
+
+```
+cd cpp && make test && make bench
+```
+
 ## Next steps I can take
 
 1. Move the C2 check into C++ next to the existing certificate code, to get validator grade verification times.
